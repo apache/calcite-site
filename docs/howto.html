@@ -102,6 +102,7 @@ adapters.</p>
 <ul id="markdown-toc">
   <li><a href="#building-from-a-source-distribution" id="markdown-toc-building-from-a-source-distribution">Building from a source distribution</a></li>
   <li><a href="#building-from-git" id="markdown-toc-building-from-git">Building from Git</a></li>
+  <li><a href="#the-jdk-that-compiles-calcite" id="markdown-toc-the-jdk-that-compiles-calcite">The JDK that compiles Calcite</a></li>
   <li><a href="#gradle-vs-the-gradle-wrapper" id="markdown-toc-gradle-vs-the-gradle-wrapper">Gradle vs the Gradle Wrapper</a></li>
   <li><a href="#upgrade-gradle-and-the-gradle-wrapper" id="markdown-toc-upgrade-gradle-and-the-gradle-wrapper">Upgrade Gradle and the Gradle Wrapper</a></li>
   <li><a href="#running-tests" id="markdown-toc-running-tests">Running tests</a></li>
@@ -174,7 +175,9 @@ adapters.</p>
 <h2 id="building-from-a-source-distribution">Building from a source distribution</h2>
 
 <p>Prerequisite is Java (JDK 8, 11, 17, 21 or 24)
-and Gradle (version 8.14.4) on your path.</p>
+and Gradle (version 8.14.8) on your path.
+The build compiles the code with JDK 25;
+see <a href="#the-jdk-that-compiles-calcite">the JDK that compiles Calcite</a>.</p>
 
 <p>Unpack the source distribution <code class="language-plaintext highlighter-rouge">.tar.gz</code> file,
 <code class="language-plaintext highlighter-rouge">cd</code> to the root directory of the unpacked source,
@@ -213,6 +216,36 @@ then you can call <code class="language-plaintext highlighter-rouge">./gradlew g
 
 <p><a href="#running-tests">Running tests</a> describes how to run more or fewer
 tests.</p>
+
+<h2 id="the-jdk-that-compiles-calcite">The JDK that compiles Calcite</h2>
+
+<p>Gradle compiles Calcite with JDK 25 (the <code class="language-plaintext highlighter-rouge">jdkBuildVersion</code> property selects it)
+and passes <code class="language-plaintext highlighter-rouge">--release 8</code> to <code class="language-plaintext highlighter-rouge">javac</code>,
+so the classes run on Java 8 and use only the Java 8 API.
+Tests, javadoc, and other tasks that run Java use the JDK that runs Gradle,
+so <code class="language-plaintext highlighter-rouge">JAVA_HOME</code> selects the JDK the tests run on.</p>
+
+<p>Gradle finds JDK 25 when it is installed in a standard location,
+or in a directory listed in <code class="language-plaintext highlighter-rouge">org.gradle.java.installations.paths</code>
+(see <a href="https://docs.gradle.org/8.14.8/userguide/toolchains.html#sec:auto_detection">toolchain auto-detection</a>).
+Otherwise, Gradle downloads it.
+The download works only when Gradle runs on Java 11 or later,
+so if you run Gradle on Java 8, install JDK 25 yourself.
+Without it, compilation fails with:</p>
+
+<figure class="highlight"><pre><code class="language-text" data-lang="text">Cannot find a Java installation on your machine (...) matching: {languageVersion=25, vendor=any vendor, implementation=vendor-specific, nativeImageCapable=false}. Some toolchain resolvers had internal failures: foojay (Requesting vendor list failed: error code: 1010</code></pre></figure>
+
+<ul>
+  <li>
+<code class="language-plaintext highlighter-rouge">-PjdkBuildVersion=N</code> (integer, default <code class="language-plaintext highlighter-rouge">25</code>) selects the major version of
+the JDK that compiles the code.
+CI runs Error Prone and NullAway (<code class="language-plaintext highlighter-rouge">-PenableErrorprone</code>) with the default, <code class="language-plaintext highlighter-rouge">25</code>.</li>
+  <li>
+<code class="language-plaintext highlighter-rouge">-Porg.gradle.java.installations.auto-download=false</code>, also accepted in
+<code class="language-plaintext highlighter-rouge">gradle.properties</code>, makes the build fail instead of downloading a JDK.
+The error then ends with <code class="language-plaintext highlighter-rouge">Toolchain auto-provisioning is not enabled.</code>
+</li>
+</ul>
 
 <h2 id="gradle-vs-the-gradle-wrapper">Gradle vs the Gradle Wrapper</h2>
 

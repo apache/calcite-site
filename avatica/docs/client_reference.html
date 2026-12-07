@@ -971,6 +971,43 @@ and configured into the JVM, or added to the application classpath and configure
   <dd>
     <p><em>Required</em>: No.</p>
   </dd>
+  <dt><strong><a name="keystore" href="#keystore">keystore</a></strong></dt>
+  <dd>
+    <p><em>Description</em>: A path to a Java KeyStore (JKS) file on the local filesystem
+which contains the client’s private key and certificate to present during
+a TLS handshake for mutual TLS (mTLS) client certificate authentication.
+Only necessary when the Avatica server requires clients to authenticate
+with a certificate.</p>
+  </dd>
+  <dd>
+    <p><em>Default</em>: <code class="language-plaintext highlighter-rouge">null</code>.</p>
+  </dd>
+  <dd>
+    <p><em>Required</em>: No.</p>
+  </dd>
+  <dt><strong><a name="keystore_password" href="#keystore_password">keystore_password</a></strong></dt>
+  <dd>
+    <p><em>Description</em>: The password for the Java KeyStore file specified by <a href="#keystore">keystore</a>.</p>
+  </dd>
+  <dd>
+    <p><em>Default</em>: <code class="language-plaintext highlighter-rouge">null</code>.</p>
+  </dd>
+  <dd>
+    <p><em>Required</em>: Only if <code class="language-plaintext highlighter-rouge">keystore</code> was provided.</p>
+  </dd>
+  <dt><strong><a name="key_password" href="#key_password">key_password</a></strong></dt>
+  <dd>
+    <p><em>Description</em>: The password that protects the private key entry inside the
+Java KeyStore file specified by <a href="#keystore">keystore</a>. This may
+differ from <a href="#keystore_password">keystore_password</a> depending on
+how the keystore was created.</p>
+  </dd>
+  <dd>
+    <p><em>Default</em>: <code class="language-plaintext highlighter-rouge">null</code>.</p>
+  </dd>
+  <dd>
+    <p><em>Required</em>: Only if <code class="language-plaintext highlighter-rouge">keystore</code> was provided.</p>
+  </dd>
   <dt><strong><a name="fetch_size" href="#fetch_size">fetch_size</a></strong></dt>
   <dd>
     <p><em>Description</em>: The number of rows to fetch. If
